@@ -2,6 +2,7 @@ import { NavLink, Route, Routes } from "react-router-dom"
 import { Recap } from "./routes/Recap"
 import { Tierlist } from "./routes/Tierlist"
 import { TeamBuilder } from "./routes/TeamBuilder"
+import { TeamDetail } from "./routes/TeamDetail"
 import { Rankings } from "./routes/Rankings"
 import { NotFound } from "./routes/NotFound"
 
@@ -35,6 +36,7 @@ export default function App() {
           <Route path="/" element={<Recap />} />
           <Route path="/tierlist" element={<Tierlist />} />
           <Route path="/equipos" element={<TeamBuilder />} />
+          <Route path="/equipos/:id" element={<TeamDetail />} />
           <Route path="/ranking" element={<Rankings />} />
           <Route path="*" element={<NotFound />} />
         </Routes>

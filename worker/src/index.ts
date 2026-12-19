@@ -1,11 +1,17 @@
 import { Hono } from "hono"
 import { cors } from "hono/cors"
-import { TIERS, type CommunityPerson, type Tier } from "../../src/lib/types"
+import {
+  ROLE_KEYS,
+  TIERS,
+  type CommunityPerson,
+  type Tier,
+} from "../../src/lib/types"
 import { getRecapStats } from "../../src/lib/stats"
 import { enforceRateLimit, getVoterId, rateLimitKey } from "./auth"
 import { getPeople } from "./seed"
+import { countTeamVotes, getTeam, getTeams } from "./teams"
 import type { Env } from "./types"
-import { createTierlistSchema } from "./validation"
+import { createTeamSchema, createTierlistSchema } from "./validation"
 
 const app = new Hono<{ Bindings: Env }>()
 
@@ -200,6 +206,115 @@ app.get("/api/tierlists/:id", async (c) => {
     }>()
 
   return c.json({ ...tierlist, entries: entries.results })
+})
+
+app.post("/api/teams", async (c) => {
+  const voterId = await getVoterId(c)
+
+  if (
+    !(await enforceRateLimit(
+      c.env.DB,
+      await rateLimitKey(c, voterId),
+      20,
+    ))
+  ) {
+    return c.json({ error: "Demasiadas peticiones" }, 429)
+  }
+
+  let body: unknown
+  try {
+    body = await c.req.json()
+  } catch {
+    return c.json({ error: "JSON inválido" }, 400)
+  }
+
+  const parsed = createTeamSchema.safeParse(body)
+  if (!parsed.success) {
+    return c.json({ error: "Equipo inválido" }, 400)
+  }
+
+  const team = parsed.data
+  const ids = ROLE_KEYS.map((key) => team[key]).filter(
+    (id): id is string => Boolean(id),
+  )
+
+  if (new Set(ids).size !== ids.length) {
+    return c.json({ error: "Una persona no puede ocupar dos roles" }, 400)
+  }
+
+  const validIds = new Set((await getPeople(c.env.DB)).map((person) => person.id))
+  if (ids.some((id) => !validIds.has(id))) {
+    return c.json({ error: "Persona desconocida" }, 400)
+  }
+
+  const id = crypto.randomUUID()
+  await c.env.DB.prepare(
+    `INSERT INTO teams (id, voter_id, name, top, jg, mid, adc, support, head_coach, assistant_coach, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+  )
+    .bind(
+      id,
+      voterId,
+      team.name,
+      team.top,
+      team.jg,
+      team.mid,
+      team.adc,
+      team.support,
+      team.head_coach,
+      team.assistant_coach ?? null,
+      new Date().toISOString(),
+    )
+    .run()
+
+  return c.json({ id }, 201)
+})
+
+app.get("/api/teams", async (c) => {
+  return c.json(await getTeams(c.env.DB))
+})
+
+app.get("/api/teams/:id", async (c) => {
+  const team = await getTeam(c.env.DB, c.req.param("id"))
+  if (!team) {
+    return c.json({ error: "Equipo no encontrado" }, 404)
+  }
+  return c.json(team)
+})
+
+app.post("/api/teams/:id/vote", async (c) => {
+  const teamId = c.req.param("id")
+  const voterId = await getVoterId(c)
+
+  if (
+    !(await enforceRateLimit(
+      c.env.DB,
+      await rateLimitKey(c, voterId),
+      20,
+    ))
+  ) {
+    return c.json({ error: "Demasiadas peticiones" }, 429)
+  }
+
+  if (!(await getTeam(c.env.DB, teamId))) {
+    return c.json({ error: "Equipo no encontrado" }, 404)
+  }
+
+  await c.env.DB.batch([
+    c.env.DB.prepare(
+      "DELETE FROM votes WHERE voter_id = ? AND target_type = 'team'",
+    ).bind(voterId),
+    c.env.DB.prepare(
+      "INSERT INTO votes (id, voter_id, target_type, target_id, created_at) VALUES (?, ?, 'team', ?, ?)",
+    ).bind(
+      crypto.randomUUID(),
+      voterId,
+      teamId,
+      new Date().toISOString(),
+    ),
+  ])
+
+  return c.json({ count: await countTeamVotes(c.env.DB, teamId) })
 })
 
 app.notFound((c) => c.json({ error: "Not found" }, 404))

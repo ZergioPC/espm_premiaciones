@@ -59,3 +59,42 @@ export interface CommunityPerson {
   top_tier: Tier | null
   total: number
 }
+
+export const ROLE_KEYS = [
+  "top",
+  "jg",
+  "mid",
+  "adc",
+  "support",
+  "head_coach",
+  "assistant_coach",
+] as const
+
+export type RoleKey = (typeof ROLE_KEYS)[number]
+
+export const ROLES: Array<{
+  key: RoleKey
+  label: string
+  optional?: boolean
+}> = [
+  { key: "top", label: "Toplaner" },
+  { key: "jg", label: "Jungler" },
+  { key: "mid", label: "Midlaner" },
+  { key: "adc", label: "ADC" },
+  { key: "support", label: "Support" },
+  { key: "head_coach", label: "Head coach" },
+  {
+    key: "assistant_coach",
+    label: "Assistant coach (opcional)",
+    optional: true,
+  },
+]
+
+export interface Team {
+  id: string
+  name: string
+  created_at: string
+  roles: Record<RoleKey, string | null>
+  names: Record<RoleKey, string | null>
+  votes: number
+}
