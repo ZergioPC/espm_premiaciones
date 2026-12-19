@@ -5,6 +5,7 @@ export interface Person {
   regular_appearances: number
   star_appearances: number
   photo_url: string | null
+  vote_count?: number
 }
 
 export interface StarBit {
@@ -97,4 +98,10 @@ export interface Team {
   roles: Record<RoleKey, string | null>
   names: Record<RoleKey, string | null>
   votes: number
+}
+
+export interface Rankings {
+  people: Person[]
+  teams: Team[]
+  tiers: CommunityPerson[]
 }

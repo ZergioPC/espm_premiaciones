@@ -13,4 +13,5 @@ export interface PersonRow {
   photo_url: string | null
   regular_appearances: number
   star_appearances: number
+  vote_count: number
 }

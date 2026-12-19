@@ -38,7 +38,12 @@ export async function getPeople(db: Env["DB"]): Promise<PersonRow[]> {
 
   const result = await db
     .prepare(
-      "SELECT id, slug, name, photo_url, regular_appearances, star_appearances FROM people ORDER BY regular_appearances DESC, name ASC",
+      `SELECT p.id, p.slug, p.name, p.photo_url, p.regular_appearances,
+              p.star_appearances,
+              (SELECT COUNT(*) FROM votes v
+               WHERE v.target_type = 'person' AND v.target_id = p.id) AS vote_count
+       FROM people p
+       ORDER BY p.regular_appearances DESC, p.name ASC`,
     )
     .all<PersonRow>()
 

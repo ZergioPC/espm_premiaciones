@@ -1,13 +1,9 @@
 import { Hono } from "hono"
 import { cors } from "hono/cors"
-import {
-  ROLE_KEYS,
-  TIERS,
-  type CommunityPerson,
-  type Tier,
-} from "../../src/lib/types"
+import { ROLE_KEYS, type Tier } from "../../src/lib/types"
 import { getRecapStats } from "../../src/lib/stats"
 import { enforceRateLimit, getVoterId, rateLimitKey } from "./auth"
+import { getCommunityTierlist } from "./community"
 import { getPeople } from "./seed"
 import { countTeamVotes, getTeam, getTeams } from "./teams"
 import type { Env } from "./types"
@@ -35,6 +31,48 @@ app.get("/api/me", async (c) => {
 
 app.get("/api/people", async (c) => {
   return c.json(await getPeople(c.env.DB))
+})
+
+app.post("/api/people/:id/vote", async (c) => {
+  const personId = c.req.param("id")
+  const voterId = await getVoterId(c)
+
+  if (
+    !(await enforceRateLimit(
+      c.env.DB,
+      await rateLimitKey(c, voterId),
+      20,
+    ))
+  ) {
+    return c.json({ error: "Demasiadas peticiones" }, 429)
+  }
+
+  const people = await getPeople(c.env.DB)
+  if (!people.some((person) => person.id === personId)) {
+    return c.json({ error: "Persona desconocida" }, 404)
+  }
+
+  await c.env.DB.batch([
+    c.env.DB.prepare(
+      "DELETE FROM votes WHERE voter_id = ? AND target_type = 'person'",
+    ).bind(voterId),
+    c.env.DB.prepare(
+      "INSERT INTO votes (id, voter_id, target_type, target_id, created_at) VALUES (?, ?, 'person', ?, ?)",
+    ).bind(
+      crypto.randomUUID(),
+      voterId,
+      personId,
+      new Date().toISOString(),
+    ),
+  ])
+
+  const result = await c.env.DB.prepare(
+    "SELECT COUNT(*) AS count FROM votes WHERE target_type = 'person' AND target_id = ?",
+  )
+    .bind(personId)
+    .first<{ count: number }>()
+
+  return c.json({ count: result?.count ?? 0 })
 })
 
 app.get("/api/recap", async (c) => {
@@ -117,65 +155,7 @@ app.post("/api/tierlists", async (c) => {
 })
 
 app.get("/api/tierlists/community", async (c) => {
-  const rows = await c.env.DB.prepare(
-    `SELECT p.id, p.slug, p.name, p.photo_url, p.regular_appearances,
-            p.star_appearances, e.tier, COUNT(*) AS count
-     FROM tierlist_entries e
-     JOIN people p ON p.id = e.person_id
-     GROUP BY p.id, e.tier`,
-  ).all<{
-    id: string
-    slug: string
-    name: string
-    photo_url: string | null
-    regular_appearances: number
-    star_appearances: number
-    tier: Tier
-    count: number
-  }>()
-
-  const byPerson = new Map<string, CommunityPerson>()
-
-  for (const row of rows.results) {
-    let entry = byPerson.get(row.id)
-    if (!entry) {
-      entry = {
-        person: {
-          id: row.id,
-          slug: row.slug,
-          name: row.name,
-          photo_url: row.photo_url,
-          regular_appearances: row.regular_appearances,
-          star_appearances: row.star_appearances,
-        },
-        counts: { S: 0, A: 0, B: 0, C: 0, D: 0 },
-        top_tier: null,
-        total: 0,
-      }
-      byPerson.set(row.id, entry)
-    }
-
-    entry.counts[row.tier] = row.count
-    entry.total += row.count
-  }
-
-  const community = [...byPerson.values()]
-    .map((entry) => ({
-      ...entry,
-      top_tier: TIERS.reduce<Tier | null>(
-        (best, tier) =>
-          best === null || entry.counts[tier] > entry.counts[best]
-            ? tier
-            : best,
-        null,
-      ),
-    }))
-    .sort(
-      (a, b) =>
-        b.total - a.total || a.person.name.localeCompare(b.person.name, "es"),
-    )
-
-  return c.json(community)
+  return c.json(await getCommunityTierlist(c.env.DB))
 })
 
 app.get("/api/tierlists/:id", async (c) => {
@@ -315,6 +295,20 @@ app.post("/api/teams/:id/vote", async (c) => {
   ])
 
   return c.json({ count: await countTeamVotes(c.env.DB, teamId) })
+})
+
+app.get("/api/rankings", async (c) => {
+  const people = await getPeople(c.env.DB)
+
+  return c.json({
+    people: [...people].sort(
+      (a, b) =>
+        (b.vote_count ?? 0) - (a.vote_count ?? 0) ||
+        a.name.localeCompare(b.name, "es"),
+    ),
+    teams: await getTeams(c.env.DB),
+    tiers: await getCommunityTierlist(c.env.DB),
+  })
 })
 
 app.notFound((c) => c.json({ error: "Not found" }, 404))
