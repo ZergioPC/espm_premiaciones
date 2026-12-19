@@ -3,6 +3,13 @@
   "name": "espm-premiaciones-api",
   "main": "worker/src/index.ts",
   "compatibility_date": "2026-12-19",
+  // La SPA y la API se sirven desde el mismo Worker: así la cookie de voto es same-origin.
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
   // En producción sobreescribir VOTE_SECRET con `wrangler secret put VOTE_SECRET`.
   "vars": {
     "VOTE_SECRET": "dev-only-change-me",
