@@ -3,6 +3,11 @@
   "name": "espm-premiaciones-api",
   "main": "worker/src/index.ts",
   "compatibility_date": "2026-12-19",
+  // En producción sobreescribir VOTE_SECRET con `wrangler secret put VOTE_SECRET`.
+  "vars": {
+    "VOTE_SECRET": "dev-only-change-me",
+    "FRONTEND_ORIGIN": "http://localhost:5173"
+  },
   "d1_databases": [
     {
       "binding": "DB",
