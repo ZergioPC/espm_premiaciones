@@ -151,32 +151,6 @@ export function Tierlist() {
           <button type="button" onClick={save} disabled={people.length === 0}>
             Guardar tierlist
           </button>
-
-          <section aria-labelledby="selector-alternativo">
-            <h2 id="selector-alternativo">Vista con selector</h2>
-            <ul>
-              {people.map((person) => (
-                <li key={person.id}>
-                  {person.name}
-                  <select
-                    value={assignments[person.id] ?? "unassigned"}
-                    onChange={(event) =>
-                      setAssignments((current) => ({
-                        ...current,
-                        [person.id]: event.target.value as Assignment,
-                      }))
-                    }
-                  >
-                    {LANES.map((lane) => (
-                      <option key={lane} value={lane}>
-                        {lane === "unassigned" ? "Sin asignar" : `Tier ${lane}`}
-                      </option>
-                    ))}
-                  </select>
-                </li>
-              ))}
-            </ul>
-          </section>
         </>
       ) : (
         <section aria-labelledby="tierlist-comunidad">

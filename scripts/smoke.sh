@@ -85,7 +85,7 @@ community="$(curl -sf "$BASE/api/tierlists/community")"
 json_assert "comunidad incluye a Toad" "$community" "value.some(entry => entry.person.id === 'toad')"
 
 curl -sf -c "$JAR_B" "$BASE/api/me" >/dev/null
-team="$(curl -sf -b "$JAR_A" -c "$JAR_A" -X POST "$BASE/api/teams" -H 'Content-Type: application/json' -d '{"name":"Equipo Smoke","top":"toad","jg":"bukstrike","mid":"mharoder","adc":"mfreak","support":"blob","head_coach":"kharasu"}')"
+team="$(curl -sf -b "$JAR_A" -c "$JAR_A" -X POST "$BASE/api/teams" -H 'Content-Type: application/json' -d '{"author":"Autor Smoke","top":"toad","jg":"bukstrike","mid":"mharoder","adc":"mfreak","support":"blob","head_coach":"kharasu"}')"
 team_id="$(field "$team" '.id')"
 assert_status 200 "$BASE/api/teams/$team_id"
 team_vote="$(curl -sf -b "$JAR_A" -c "$JAR_A" -X POST "$BASE/api/teams/$team_id/vote" -H 'Content-Type: application/json' -d '{}')"
@@ -97,7 +97,7 @@ rankings="$(curl -sf "$BASE/api/rankings")"
 json_assert "rankings agregados" "$rankings" "Array.isArray(value.people) && Array.isArray(value.teams) && Array.isArray(value.tiers)"
 
 assert_status 400 "$BASE/api/tierlists" -X POST -H 'Content-Type: application/json' -d '{"entries":[{"person_id":"toad","tier":"Z"}]}'
-assert_status 400 "$BASE/api/teams" -X POST -H 'Content-Type: application/json' -d '{"name":"","top":"toad","jg":"bukstrike","mid":"mharoder","adc":"mfreak","support":"blob","head_coach":"kharasu"}'
+assert_status 400 "$BASE/api/teams" -X POST -H 'Content-Type: application/json' -d '{"author":"","top":"toad","jg":"bukstrike","mid":"mharoder","adc":"mfreak","support":"blob","head_coach":"kharasu"}'
 assert_status 404 "$BASE/api/people/desconocido/vote" -X POST -H 'Content-Type: application/json' -d '{}'
 
 echo "Smoke tests OK"

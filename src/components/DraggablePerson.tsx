@@ -15,7 +15,7 @@ export function DraggablePerson({ person }: DraggablePersonProps) {
     <button
       type="button"
       ref={setNodeRef}
-      className="tier-person"
+      className="person-chip"
       style={{
         transform: CSS.Translate.toString(transform),
         opacity: isDragging ? 0.5 : 1,

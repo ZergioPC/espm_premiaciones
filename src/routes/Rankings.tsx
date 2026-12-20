@@ -90,7 +90,7 @@ export function Rankings() {
             <ol>
               {data.teams.slice(0, 10).map((team) => (
                 <li key={team.id}>
-                  <Link to={`/equipos/${team.id}`}>{team.name}</Link>
+                  <Link to={`/equipos/${team.id}`}>{team.author}</Link>
                   <VoteButton
                     endpoint={`/teams/${team.id}/vote`}
                     initialCount={team.votes}

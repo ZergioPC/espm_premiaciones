@@ -3,7 +3,7 @@ import type { Env } from "./types"
 
 interface TeamRow {
   id: string
-  name: string
+  author: string
   created_at: string
   votes: number
   top: string
@@ -22,7 +22,7 @@ interface TeamRow {
   assistant_coach_name: string | null
 }
 
-const SELECT_TEAMS = `SELECT t.id, t.name, t.created_at,
+const SELECT_TEAMS = `SELECT t.id, t.author, t.created_at,
   (SELECT COUNT(*) FROM votes v WHERE v.target_type = 'team' AND v.target_id = t.id) AS votes,
   t.top, t.jg, t.mid, t.adc, t.support, t.head_coach, t.assistant_coach,
   top.name AS top_name, jg.name AS jg_name, mid.name AS mid_name,
@@ -40,7 +40,7 @@ LEFT JOIN people assistant ON assistant.id = t.assistant_coach`
 function toTeam(row: TeamRow): Team {
   return {
     id: row.id,
-    name: row.name,
+    author: row.author,
     created_at: row.created_at,
     roles: Object.fromEntries(
       ROLE_KEYS.map((key) => [key, row[key]]),

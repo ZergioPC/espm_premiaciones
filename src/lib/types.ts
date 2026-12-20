@@ -93,7 +93,7 @@ export const ROLES: Array<{
 
 export interface Team {
   id: string
-  name: string
+  author: string
   created_at: string
   roles: Record<RoleKey, string | null>
   names: Record<RoleKey, string | null>

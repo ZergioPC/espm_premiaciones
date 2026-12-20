@@ -73,7 +73,7 @@ Pendientes de contenido:
 | POST | `/api/tierlists` | Guardar una tierlist completa |
 | GET | `/api/tierlists/:id` | Detalle de una tierlist |
 | GET | `/api/tierlists/community` | Tier más común por persona |
-| POST | `/api/teams` | Crear equipo (6 roles obligatorios + asistente opcional) |
+| POST | `/api/teams` | Crear equipo con `author` (6 roles obligatorios + asistente opcional) |
 | GET | `/api/teams?sort=votes` | Alineaciones populares |
 | GET | `/api/teams/:id` | Detalle compartible |
 | POST | `/api/teams/:id/vote` | Votar una alineación |

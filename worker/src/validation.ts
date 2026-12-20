@@ -14,7 +14,7 @@ export const createTierlistSchema = z.strictObject({
 })
 
 export const createTeamSchema = z.strictObject({
-  name: z.string().trim().min(1).max(80),
+  author: z.string().trim().min(1).max(80),
   top: z.string().min(1),
   jg: z.string().min(1),
   mid: z.string().min(1),

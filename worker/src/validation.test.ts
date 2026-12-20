@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import { createTeamSchema, createTierlistSchema } from "./validation"
 
 const validTeam = {
-  name: "Los Tiburones",
+  author: "Sergio",
   top: "toad",
   jg: "bukstrike",
   mid: "mharoder",
@@ -58,9 +58,9 @@ describe("createTeamSchema", () => {
     expect(createTeamSchema.safeParse(withoutTop).success).toBe(false)
   })
 
-  it("rechaza nombre vacío", () => {
+  it("rechaza autor vacío", () => {
     expect(
-      createTeamSchema.safeParse({ ...validTeam, name: "" }).success,
+      createTeamSchema.safeParse({ ...validTeam, author: "" }).success,
     ).toBe(false)
   })
 

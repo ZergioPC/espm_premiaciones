@@ -229,13 +229,13 @@ app.post("/api/teams", async (c) => {
 
   const id = crypto.randomUUID()
   await c.env.DB.prepare(
-    `INSERT INTO teams (id, voter_id, name, top, jg, mid, adc, support, head_coach, assistant_coach, created_at)
+    `INSERT INTO teams (id, voter_id, author, top, jg, mid, adc, support, head_coach, assistant_coach, created_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   )
     .bind(
       id,
       voterId,
-      team.name,
+      team.author,
       team.top,
       team.jg,
       team.mid,

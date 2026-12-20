@@ -31,7 +31,7 @@ export function TeamDetail() {
 
   return (
     <>
-      <h1>{team?.name ?? "Equipo"}</h1>
+      <h1>Equipo de {team?.author ?? "..."}</h1>
       <p role="status">{status}</p>
 
       {team ? (
