@@ -13,7 +13,7 @@ const person = (
   name,
   regular_appearances,
   star_appearances,
-  photo_url: null,
+  photo_url: `/people/${slug}.webp`,
 })
 
 // Lista de "Apariciones de tertulianos" de data.txt + las personas que solo
@@ -41,14 +41,14 @@ export const people: Person[] = [
   person("Control", "control", 3, 1),
   person("PauSempai", "pau-sempai", 2),
   person("Gaax", "gaax", 2),
-  person("Whiteness", "whiteness", 2),
+  person("Whitenesh", "whitenesh", 2),
   person("Skain", "skain", 1),
   person("MauroGarih", "maurogarih", 1, 2),
   person("Karches", "karches", 1),
   person("xDisgrce", "xdisgrce", 1, 1),
   person("Xixauxas", "xixauxas", 1),
   person("Blob", "blob", 1, 15),
-  person("Guasones Barcelona", "guasones-barcelona", 1),
+  person("Indar Barcelona", "indar-barcelona", 1),
   person("Kuentin", "kuentin", 1, 2),
   person("Rhuckz", "rhuckz", 1),
   person("Epamynondas", "epamynondas", 1),

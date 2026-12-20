@@ -60,7 +60,7 @@ scripts/smoke.sh smoke tests de la API
 
 Pendientes de contenido:
 
-- Fotos: guardarlas en `public/people/<slug>.webp` y rellenar `photo_url`; mientras tanto se muestra un avatar con iniciales.
+- Fotos: guardadas en `public/people/<slug>.webp` y enlazadas en `photo_url` como `/people/<slug>.webp`. La semilla y la migración `0004_people_photos.sql` las asignan automáticamente.
 - Clips: rellenar `twitch_video_id` en `src/data/clips.ts`.
 
 ## API
