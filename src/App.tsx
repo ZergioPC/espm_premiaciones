@@ -1,4 +1,5 @@
-import { NavLink, Route, Routes } from "react-router-dom"
+import { NavLink, Route, Routes, useLocation } from "react-router-dom"
+import { AnimatedBackground, type BackgroundVariant } from "./components/AnimatedBackground"
 import { Recap } from "./routes/Recap"
 import { Tierlist } from "./routes/Tierlist"
 import { TeamBuilder } from "./routes/TeamBuilder"
@@ -13,11 +14,23 @@ const links = [
   { to: "/ranking", label: "Ranking", end: false },
 ]
 
+// Cápsulas (fondo.html) para Recap/Ranking/404; malla (fondo2.html) para
+// Tierlist y Equipos, que tienen un aire más de competición.
+function backgroundFor(pathname: string): BackgroundVariant {
+  return pathname === "/tierlist" || pathname.startsWith("/equipos")
+    ? "grid"
+    : "capsules"
+}
+
 export default function App() {
+  const { pathname } = useLocation()
+
   return (
-    <>
-      <header>
-        <nav aria-label="Navegación principal">
+    <div className="app-shell">
+      <AnimatedBackground variant={backgroundFor(pathname)} />
+
+      <header className="site-header">
+        <nav className="site-nav" aria-label="Navegación principal">
           {links.map(({ to, label, end }) => (
             <NavLink
               key={to}
@@ -31,7 +44,7 @@ export default function App() {
         </nav>
       </header>
 
-      <main>
+      <main className="site-main">
         <Routes>
           <Route path="/" element={<Recap />} />
           <Route path="/tierlist" element={<Tierlist />} />
@@ -41,6 +54,6 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
-    </>
+    </div>
   )
 }

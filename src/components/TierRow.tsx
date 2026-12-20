@@ -19,7 +19,7 @@ export function TierRow({ lane, people }: TierRowProps) {
       <h2>{lane === "unassigned" ? "Sin asignar" : `Tier ${lane}`}</h2>
       <div>
         {people.map((person) => (
-          <DraggablePerson key={person.id} person={person} />
+          <DraggablePerson key={person.id} person={person} variant="tile" />
         ))}
       </div>
     </section>

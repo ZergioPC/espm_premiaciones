@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fondo animado</title>
+<style>
+  html { background: #04122b; }
+  body { margin: 0; height: 100%; overflow: hidden; }
+  html { height: 100%; }
+  #bg { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; }
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+
+<script>
+// ====== CONFIGURACIÓN ======
+const CONFIG = {
+  background: ["#031027", "#06193a"],   // degradado de fondo (arriba → abajo)
+  angle: 27,                            // inclinación en grados respecto a la vertical
+  bigShapes:   { count: 36, width: [50, 150], length: [300, 750], speed: [1, 70] },   // px/seg
+  smallDashes: { count: 7, width: [3, 4],    length: [24, 34],   speed: [500, 160] },  // px/seg
+  speedMultiplier: 0.5,                   // multiplica TODAS las velocidades
+  colors: ["#00215a", "#0a2a5e", "#052048", "#020b1f", "#031636", "#0b3270"],
+  dashColor: "#f5b400"
+};
+
+// ====== CÓDIGO ======
+const canvas = document.getElementById("bg");
+const ctx = canvas.getContext("2d");
+let W, H, shapes = [];
+
+const rand = ([a, b]) => a + Math.random() * (b - a);
+const a = () => CONFIG.angle * Math.PI / 180;
+
+function resize() {
+  const dpr = window.devicePixelRatio || 1;
+  W = window.innerWidth; H = window.innerHeight;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function spawn(cfg, color, randomY) {
+  const length = rand(cfg.length);
+  const drift = H * Math.tan(a());
+  return {
+    w: rand(cfg.width),
+    len: length,
+    speed: rand(cfg.speed),
+    color,
+    x: rand([-drift - 100, W + 100]),
+    y: randomY ? rand([-length, H + length]) : -length - 50
+  };
+}
+
+function init() {
+  shapes = [];
+  for (let i = 0; i < CONFIG.bigShapes.count; i++) {
+    const c = CONFIG.colors[Math.floor(Math.random() * CONFIG.colors.length)];
+    shapes.push({ ...spawn(CONFIG.bigShapes, c, true), type: "big" });
+  }
+  for (let i = 0; i < CONFIG.smallDashes.count; i++) {
+    shapes.push({ ...spawn(CONFIG.smallDashes, CONFIG.dashColor, true), type: "dash" });
+  }
+}
+
+function drawCapsule(s) {
+  ctx.save();
+  ctx.translate(s.x, s.y);
+  ctx.rotate(-a());
+  ctx.fillStyle = s.color;
+  const x = -s.w / 2, y = -s.len / 2, r = s.w / 2;
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + s.w, y, x + s.w, y + s.len, r);
+  ctx.arcTo(x + s.w, y + s.len, x, y + s.len, r);
+  ctx.arcTo(x, y + s.len, x, y, r);
+  ctx.arcTo(x, y, x + s.w, y, r);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min((now - last) / 1000, 0.05);
+  last = now;
+
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, CONFIG.background[0]);
+  g.addColorStop(1, CONFIG.background[1]);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+
+  const dx = Math.sin(a()), dy = Math.cos(a());
+  // Primero las grandes (atrás), luego los destellos amarillos
+  for (const type of ["big", "dash"]) {
+    for (let i = 0; i < shapes.length; i++) {
+      const s = shapes[i];
+      if (s.type !== type) continue;
+      const v = s.speed * CONFIG.speedMultiplier * dt;
+      s.x += dx * v;
+      s.y += dy * v;
+      if (s.y - s.len > H + 50 || s.x - s.len > W + 100) {
+        const cfg = type === "big" ? CONFIG.bigShapes : CONFIG.smallDashes;
+        shapes[i] = { ...spawn(cfg, s.color, false), type };
+      }
+      drawCapsule(s);
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+window.addEventListener("resize", () => { resize(); init(); });
+resize(); init(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>

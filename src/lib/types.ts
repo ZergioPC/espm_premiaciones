@@ -86,7 +86,7 @@ export const ROLES: Array<{
   { key: "head_coach", label: "Head coach" },
   {
     key: "assistant_coach",
-    label: "Assistant coach (opcional)",
+    label: "Assistant coach",
     optional: true,
   },
 ]

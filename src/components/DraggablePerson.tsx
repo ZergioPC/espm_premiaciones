@@ -5,9 +5,13 @@ import { Avatar } from "./Avatar"
 
 interface DraggablePersonProps {
   person: Person
+  variant?: "chip" | "tile"
 }
 
-export function DraggablePerson({ person }: DraggablePersonProps) {
+export function DraggablePerson({
+  person,
+  variant = "chip",
+}: DraggablePersonProps) {
   const { attributes, listeners, setNodeRef, transform, isDragging } =
     useDraggable({ id: person.id })
 
@@ -15,7 +19,7 @@ export function DraggablePerson({ person }: DraggablePersonProps) {
     <button
       type="button"
       ref={setNodeRef}
-      className="person-chip"
+      className={variant === "tile" ? "person-chip person-chip--tile" : "person-chip"}
       style={{
         transform: CSS.Translate.toString(transform),
         opacity: isDragging ? 0.5 : 1,
@@ -24,7 +28,7 @@ export function DraggablePerson({ person }: DraggablePersonProps) {
       {...attributes}
     >
       <Avatar person={person} />
-      {person.name}
+      <span className="person-chip__name">{person.name}</span>
     </button>
   )
 }

@@ -1,0 +1,67 @@
+/* ==========================================================================
+   PALETA ESPM — única fuente de color del proyecto.
+
+   Para cambiar la paleta completa alcanza con editar los valores de abajo:
+   el CSS y los fondos animados (canvas) leen estas variables.
+   ========================================================================== */
+
+:root {
+  /* --- Azules (de más oscuro a más claro) --- */
+  --color-blue-950: #020a1c;
+  --color-blue-900: #020b1f;
+  --color-blue-800: #031027;
+  --color-blue-700: #03112e;
+  --color-blue-600: #052048;
+  --color-blue-500: #06193a;
+  --color-blue-400: #0a2a5e;
+  --color-blue-300: #0b3270;
+  --color-blue-200: #1e6eff;
+  --color-blue-100: #2f8bff;
+  --color-blue-050: #8cc8ff;
+
+  /* --- Amarillos --- */
+  --color-yellow: #f5b400;
+  --color-yellow-bright: #ffd21e;
+  --color-yellow-soft: #ffe27a;
+
+  /* --- Fondos y superficies --- */
+  --color-bg-deep: var(--color-blue-900);
+  --color-surface: rgba(6, 25, 58, 0.82);
+  --color-surface-strong: rgba(2, 11, 31, 0.92);
+  --color-surface-soft: rgba(11, 50, 112, 0.42);
+  --color-shadow: rgba(2, 11, 31, 0.55);
+
+  /* --- Texto --- */
+  --color-text: #eaf3ff;
+  --color-text-muted: #a9c4e8;
+  --color-on-yellow: #06122b;
+
+  /* --- Bordes y estados --- */
+  --color-border: rgba(140, 200, 255, 0.28);
+  --color-border-strong: var(--color-blue-100);
+  --color-success: #7ee081;
+  --color-danger: #ff6b6b;
+
+  /* --- Fondo animado: cápsulas diagonales (fondo.html) --- */
+  --color-capsule-bg-top: #031027;
+  --color-capsule-bg-bottom: #06193a;
+  --color-capsule-shapes: #00215a, #0a2a5e, #052048, #020b1f, #031636, #0b3270;
+  --color-capsule-dash: var(--color-yellow);
+
+  /* --- Fondo animado: malla en perspectiva (fondo2.html) --- */
+  /* Los valores RGB se guardan sin "rgb()" para poder aplicarles alpha. */
+  --color-grid-bg-top: #020a1c;
+  --color-grid-bg-mid: #06204f;
+  --color-grid-bg-bottom: #03112e;
+  --rgb-grid-glow: 40, 130, 255;
+  --rgb-grid-line: 60, 150, 255;
+  --color-grid-node: rgba(140, 200, 255, 0.9);
+  --color-grid-glow-line: var(--color-blue-100);
+
+  /* --- Tiers (S/A/B/C/D) --- */
+  --color-tier-s: var(--color-yellow);
+  --color-tier-a: var(--color-blue-050);
+  --color-tier-b: var(--color-blue-100);
+  --color-tier-c: var(--color-blue-300);
+  --color-tier-d: var(--color-blue-500);
+}

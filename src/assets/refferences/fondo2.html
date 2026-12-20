@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fondo animado</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #020b1f; }
+  #bg { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+
+<script>
+/* ============ CONFIGURACIÓN ============ */
+const CONFIG = {
+  horizonte: 0.36,     // altura del horizonte (0 = arriba, 1 = abajo). Menor = cámara más cerca de la malla
+  tamano: 2,           // ancho de la malla (1 = normal, 2 = el doble de ancha, 0.5 = la mitad)
+  longitud: 1.05,      // largo de la malla hacia el espectador (mayor = más larga y cámara más cerca)
+  filas: 14,
+  columnas: 22,
+  ondas: 22,           // altura del oleaje en px
+  velocidadOndas: 0.0004
+};
+/* ======================================= */
+
+const canvas = document.getElementById('bg');
+const ctx = canvas.getContext('2d');
+let W, H, dpr, malla = [];
+const rand = (a, b) => a + Math.random() * (b - a);
+
+function resize() {
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+function crearMalla() {
+  malla = [];
+  for (let j = 0; j <= CONFIG.filas; j++) {
+    const fila = [];
+    for (let i = 0; i <= CONFIG.columnas; i++) {
+      fila.push({ u: i / CONFIG.columnas, v: j / CONFIG.filas, ph: Math.random() * 6.283, amp: rand(0.5, 1) });
+    }
+    malla.push(fila);
+  }
+}
+
+function proyectar(p, t) {
+  const hz = H * CONFIG.horizonte;
+  const prof = Math.pow(p.v, 1.8);
+  const y0 = hz + prof * (H - hz) * CONFIG.longitud;
+  const onda = Math.sin(t * CONFIG.velocidadOndas + p.ph) * CONFIG.ondas * p.amp * (0.2 + p.v * 1.2);
+  const ancho = (0.55 + prof * 3.4) * CONFIG.tamano;
+  const x = W / 2 + (p.u - 0.5) * W * ancho + Math.cos(t * CONFIG.velocidadOndas * 0.8 + p.ph) * 8 * p.v;
+  return { x, y: y0 + onda };
+}
+
+function fondo() {
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#020a1c');
+  g.addColorStop(0.4, '#06204f');
+  g.addColorStop(1, '#03112e');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+}
+
+function dibujar(t) {
+  fondo();
+  const hz = H * CONFIG.horizonte;
+  const glow = ctx.createLinearGradient(0, hz - 110, 0, hz + 200);
+  glow.addColorStop(0, 'rgba(30,110,255,0)');
+  glow.addColorStop(0.4, 'rgba(40,130,255,0.4)');
+  glow.addColorStop(1, 'rgba(10,50,160,0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, hz - 110, W, 310);
+
+  const pts = malla.map(f => f.map(p => proyectar(p, t)));
+  const filas = pts.length - 1, cols = pts[0].length - 1;
+
+  ctx.shadowColor = '#2f8bff';
+  ctx.shadowBlur = 8;
+  for (let j = 0; j < filas; j++) {
+    ctx.lineWidth = 0.8 + (j / filas) * 1.6;           // líneas más gruesas cerca de la cámara
+    ctx.strokeStyle = `rgba(60,150,255,${0.3 + (1 - j / filas) * 0.5})`;
+    ctx.beginPath();
+    for (let i = 0; i < cols; i++) {
+      const a = pts[j][i], b = pts[j][i + 1], c = pts[j + 1][i], d = pts[j + 1][i + 1];
+      ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+      ctx.moveTo(a.x, a.y); ctx.lineTo(c.x, c.y);
+      ctx.moveTo(a.x, a.y); ctx.lineTo(d.x, d.y);
+    }
+    ctx.stroke();
+  }
+  ctx.shadowBlur = 0;
+
+  ctx.fillStyle = 'rgba(140,200,255,0.9)';
+  for (let j = 0; j < pts.length; j++) {
+    for (let i = 0; i < pts[j].length; i++) {
+      if ((i * 7 + j * 3) % 5) continue;
+      ctx.beginPath();
+      ctx.arc(pts[j][i].x, pts[j][i].y, 1.2 + (j / pts.length) * 1.6, 0, 6.283);
+      ctx.fill();
+    }
+  }
+}
+
+const reducir = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function frame(t) {
+  dibujar(reducir ? 0 : t);
+  requestAnimationFrame(frame);
+}
+
+addEventListener('resize', resize);
+resize();
+crearMalla();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

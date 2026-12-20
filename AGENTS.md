@@ -5,7 +5,7 @@
 - **Frontend:** Vite + React + TypeScript + React Router v7 en modo SPA (`BrowserRouter`).
 - **Backend:** Cloudflare Worker con Hono + D1 (SQLite) + cookie anónima firmada para votos.
 - **Tierlist:** drag & drop con dnd-kit, 5 niveles fijos S/A/B/C/D.
-- **Estilos:** fuera de alcance por ahora. Solo HTML semántico y clases mínimas necesarias para que la estructura funcione. No instalar Tailwind ni librerías de UI todavía.
+- **Estilos:** CSS global sin Tailwind ni librerías de UI. Los colores están centralizados en `src/styles/palette.css` (única fuente de la paleta, también la leen los canvas). Display tipo Impact (`Anton` con fallback a `Impact`) y cuerpo neogrotesco (`Barlow`). Los fondos animados de `src/assets/refferences/` se usan vía `AnimatedBackground`: cápsulas en Recap/Ranking/404 y malla en Tierlist/Equipos.
 - **Fotos:** campo `photo_url` en los datos con fallback a avatar de iniciales; los archivos se añadirán después en `public/people/`.
 - **Clips:** datos de ejemplo con `twitch_video_id`; se rellenan luego.
 

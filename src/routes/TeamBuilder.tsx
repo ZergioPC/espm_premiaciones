@@ -7,6 +7,7 @@ import {
 } from "@dnd-kit/core"
 import { useEffect, useState } from "react"
 import { Link, useNavigate } from "react-router-dom"
+import { Avatar } from "../components/Avatar"
 import { PersonPool, POOL_ID } from "../components/PersonPool"
 import { RoleSlot } from "../components/RoleSlot"
 import { VoteButton } from "../components/VoteButton"
@@ -129,11 +130,14 @@ export function TeamBuilder() {
     }
   }
 
-  const personById = new Map(people.map((person) => [person.id, person]))
+  // El equipo se arma solo con tertulianos regulares: quienes únicamente
+  // aparecieron como estelares no entran en esta sección.
+  const peopleById = new Map(people.map((person) => [person.id, person]))
+  const candidates = people.filter((person) => person.regular_appearances > 0)
   const assignedIds = new Set(
     ROLE_KEYS.map((key) => lineup[key]).filter(Boolean),
   )
-  const pool = people.filter((person) => !assignedIds.has(person.id))
+  const pool = candidates.filter((person) => !assignedIds.has(person.id))
 
   return (
     <>
@@ -156,20 +160,23 @@ export function TeamBuilder() {
         <p>Arrastra a cada tertuliano a su rol. Para quitarlo, arrástralo al grupo o usa «Quitar».</p>
 
         <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
+          <div className="role-row" role="group" aria-label="Roles del equipo">
+            {ROLES.map((role) => (
+              <RoleSlot
+                key={role.key}
+                roleKey={role.key}
+                label={role.label}
+                optional={role.optional}
+                person={peopleById.get(lineup[role.key] ?? "") ?? null}
+                onRemove={() => clearRole(role.key)}
+              />
+            ))}
+          </div>
+
           <PersonPool people={pool} />
-          {ROLES.map((role) => (
-            <RoleSlot
-              key={role.key}
-              roleKey={role.key}
-              label={role.label}
-              optional={role.optional}
-              person={personById.get(lineup[role.key] ?? "") ?? null}
-              onRemove={() => clearRole(role.key)}
-            />
-          ))}
         </DndContext>
 
-        <button type="button" onClick={save} disabled={people.length === 0}>
+        <button type="button" onClick={save} disabled={candidates.length === 0}>
           Guardar equipo
         </button>
         <p role="status">{status}</p>
@@ -180,10 +187,16 @@ export function TeamBuilder() {
         {teams.length === 0 ? (
           <p>Todavía no hay equipos guardados.</p>
         ) : (
-          <ol>
+          <ol className="team-list">
             {teams.map((team) => (
-              <li key={team.id}>
-                <Link to={`/equipos/${team.id}`}>{team.author}</Link>
+              <li key={team.id} className="team-item">
+                <div className="team-avatars" aria-hidden="true">
+                  {ROLE_KEYS.map((key) => {
+                    const person = peopleById.get(team.roles[key] ?? "")
+                    return person ? <Avatar key={key} person={person} /> : null
+                  })}
+                </div>
+                <Link to={`/equipos/${team.id}`}>por {team.author}</Link>
                 <VoteButton
                   endpoint={`/teams/${team.id}/vote`}
                   initialCount={team.votes}
