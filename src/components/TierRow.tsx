@@ -9,14 +9,22 @@ interface TierRowProps {
 
 export function TierRow({ lane, people }: TierRowProps) {
   const { setNodeRef, isOver } = useDroppable({ id: lane })
+  const isPool = lane === "unassigned"
+  const className = [
+    "tier-row",
+    isPool ? "tier-row--pool" : "",
+    isOver ? "tier-row--over" : "",
+  ]
+    .filter(Boolean)
+    .join(" ")
 
   return (
     <section
       ref={setNodeRef}
-      className={isOver ? "tier-row tier-row--over" : "tier-row"}
-      aria-label={lane === "unassigned" ? "Sin asignar" : `Tier ${lane}`}
+      className={className}
+      aria-label={isPool ? "Sin asignar" : `Tier ${lane}`}
     >
-      <h2>{lane === "unassigned" ? "Sin asignar" : `Tier ${lane}`}</h2>
+      {isPool ? null : <h2>Tier {lane}</h2>}
       <div>
         {people.map((person) => (
           <DraggablePerson key={person.id} person={person} variant="tile" />

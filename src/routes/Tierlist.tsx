@@ -8,17 +8,18 @@ import {
 import { useEffect, useMemo, useState } from "react"
 import { TierRow } from "../components/TierRow"
 import { api } from "../lib/api"
+import { clearDraft, readDraft, writeDraft } from "../lib/draft"
 import {
   TIERS,
   type Assignment,
-  type CommunityPerson,
   type Person,
   type Tier,
   type TierlistDetail,
 } from "../lib/types"
 
-const STORAGE_KEY = "espm-tierlist-id"
-const LANES: Assignment[] = ["unassigned", ...TIERS]
+const SAVED_ID_KEY = "espm-tierlist-id"
+const DRAFT_KEY = "espm-tierlist-draft"
+const LANES: Assignment[] = [...TIERS, "unassigned"]
 
 function emptyAssignments(people: Person[]): Record<string, Assignment> {
   return Object.fromEntries(
@@ -26,11 +27,13 @@ function emptyAssignments(people: Person[]): Record<string, Assignment> {
   )
 }
 
+function isAssignment(value: unknown): value is Assignment {
+  return typeof value === "string" && LANES.includes(value as Assignment)
+}
+
 export function Tierlist() {
   const [people, setPeople] = useState<Person[]>([])
   const [assignments, setAssignments] = useState<Record<string, Assignment>>({})
-  const [view, setView] = useState<"mine" | "community">("mine")
-  const [community, setCommunity] = useState<CommunityPerson[] | null>(null)
   const [status, setStatus] = useState("")
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -43,24 +46,38 @@ export function Tierlist() {
       .get<Person[]>("/people")
       .then(async (loaded) => {
         if (!active) return
-        setPeople(loaded)
-        setAssignments(emptyAssignments(loaded))
 
-        const savedId = localStorage.getItem(STORAGE_KEY)
-        if (!savedId) return
+        const next = emptyAssignments(loaded)
+        const savedId = localStorage.getItem(SAVED_ID_KEY)
 
-        try {
-          const detail = await api.get<TierlistDetail>(`/tierlists/${savedId}`)
-          if (!active) return
-          setAssignments({
-            ...emptyAssignments(loaded),
-            ...Object.fromEntries(
-              detail.entries.map((entry) => [entry.person_id, entry.tier]),
-            ),
-          })
-        } catch {
-          localStorage.removeItem(STORAGE_KEY)
+        if (savedId) {
+          try {
+            const detail = await api.get<TierlistDetail>(`/tierlists/${savedId}`)
+            if (!active) return
+
+            for (const entry of detail.entries) {
+              if (entry.person_id in next) next[entry.person_id] = entry.tier
+            }
+          } catch {
+            localStorage.removeItem(SAVED_ID_KEY)
+          }
         }
+
+        if (!active) return
+
+        // El borrador es más reciente que la tierlist guardada en la API.
+        const draft = readDraft<Record<string, Assignment>>(DRAFT_KEY)
+        if (draft) {
+          for (const [id, lane] of Object.entries(draft)) {
+            if (id in next && isAssignment(lane)) next[id] = lane
+          }
+        }
+
+        // Se publican personas y asignaciones a la vez: si las personas se
+        // pusieran antes, el efecto del borrador sobrescribiría el borrador
+        // guardado con un estado todavía vacío mientras se espera la API.
+        setPeople(loaded)
+        setAssignments(next)
       })
       .catch((error: unknown) => setStatus(`Error al cargar: ${String(error)}`))
 
@@ -70,22 +87,15 @@ export function Tierlist() {
   }, [])
 
   useEffect(() => {
-    if (view !== "community" || community) return
-
-    api
-      .get<CommunityPerson[]>("/tierlists/community")
-      .then(setCommunity)
-      .catch((error: unknown) =>
-        setStatus(`Error al cargar la comunidad: ${String(error)}`),
-      )
-  }, [view, community])
+    if (people.length > 0) writeDraft(DRAFT_KEY, assignments)
+  }, [assignments, people.length])
 
   function handleDragEnd(event: DragEndEvent) {
     if (!event.over) return
 
     const personId = String(event.active.id)
-    const lane = String(event.over.id) as Assignment
-    if (!LANES.includes(lane)) return
+    const lane = String(event.over.id)
+    if (!isAssignment(lane)) return
 
     setAssignments((current) => ({ ...current, [personId]: lane }))
   }
@@ -99,8 +109,8 @@ export function Tierlist() {
         .map(([person_id, lane]) => ({ person_id, tier: lane as Tier }))
 
       const { id } = await api.post<{ id: string }>("/tierlists", { entries })
-      localStorage.setItem(STORAGE_KEY, id)
-      setCommunity(null)
+      localStorage.setItem(SAVED_ID_KEY, id)
+      clearDraft(DRAFT_KEY)
       setStatus("Tierlist guardada")
     } catch (error) {
       setStatus(`Error al guardar: ${String(error)}`)
@@ -123,57 +133,15 @@ export function Tierlist() {
     <>
       <h1>Tierlist ESPM</h1>
 
-      <nav aria-label="Vistas de la tierlist">
-        <button
-          type="button"
-          onClick={() => setView("mine")}
-          aria-pressed={view === "mine"}
-        >
-          Mi tierlist
-        </button>
-        <button
-          type="button"
-          onClick={() => setView("community")}
-          aria-pressed={view === "community"}
-        >
-          Comunidad
-        </button>
-      </nav>
+      <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
+        {LANES.map((lane) => (
+          <TierRow key={lane} lane={lane} people={byLane[lane]} />
+        ))}
+      </DndContext>
 
-      {view === "mine" ? (
-        <>
-          <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
-            {LANES.map((lane) => (
-              <TierRow key={lane} lane={lane} people={byLane[lane]} />
-            ))}
-          </DndContext>
-
-          <button type="button" onClick={save} disabled={people.length === 0}>
-            Guardar tierlist
-          </button>
-        </>
-      ) : (
-        <section aria-labelledby="tierlist-comunidad">
-          <h2 id="tierlist-comunidad">Tierlist de la comunidad</h2>
-          {community === null ? (
-            <p>Cargando...</p>
-          ) : community.length === 0 ? (
-            <p>Todavía no hay tierlists guardadas.</p>
-          ) : (
-            <ul>
-              {community.map((entry) => (
-                <li key={entry.person.id}>
-                  {entry.person.name} — tier más común: {entry.top_tier ?? "-"} (
-                  {TIERS.map((tier) => `${tier}: ${entry.counts[tier]}`).join(
-                    ", ",
-                  )}
-                  )
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      )}
+      <button type="button" onClick={save} disabled={people.length === 0}>
+        Guardar tierlist
+      </button>
 
       <p role="status">{status}</p>
     </>

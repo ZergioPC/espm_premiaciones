@@ -12,6 +12,7 @@ import { PersonPool, POOL_ID } from "../components/PersonPool"
 import { RoleSlot } from "../components/RoleSlot"
 import { VoteButton } from "../components/VoteButton"
 import { api } from "../lib/api"
+import { clearDraft, readDraft, writeDraft } from "../lib/draft"
 import {
   ROLE_KEYS,
   ROLES,
@@ -21,6 +22,13 @@ import {
 } from "../lib/types"
 
 type Lineup = Record<RoleKey, string | null>
+
+interface TeamDraft {
+  author: string
+  lineup: Lineup
+}
+
+const DRAFT_KEY = "espm-team-draft"
 
 function emptyLineup(): Lineup {
   return Object.fromEntries(
@@ -54,6 +62,24 @@ export function TeamBuilder() {
         if (!active) return
         setPeople(loadedPeople)
         setTeams(loadedTeams)
+
+        const draft = readDraft<TeamDraft>(DRAFT_KEY)
+        if (!draft) return
+
+        setAuthor(typeof draft.author === "string" ? draft.author : "")
+        const candidateIds = new Set(
+          loadedPeople
+            .filter((person) => person.regular_appearances > 0)
+            .map((person) => person.id),
+        )
+        setLineup(
+          Object.fromEntries(
+            ROLE_KEYS.map((key) => {
+              const id = draft.lineup?.[key]
+              return [key, id && candidateIds.has(id) ? id : null]
+            }),
+          ) as Lineup,
+        )
       })
       .catch((error: unknown) =>
         setStatus(`Error al cargar: ${String(error)}`),
@@ -63,6 +89,10 @@ export function TeamBuilder() {
       active = false
     }
   }, [])
+
+  useEffect(() => {
+    if (people.length > 0) writeDraft(DRAFT_KEY, { author, lineup })
+  }, [author, lineup, people.length])
 
   function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event
@@ -124,6 +154,7 @@ export function TeamBuilder() {
         head_coach: lineup.head_coach,
         assistant_coach: lineup.assistant_coach,
       })
+      clearDraft(DRAFT_KEY)
       navigate(`/equipos/${id}`)
     } catch (cause) {
       setStatus(`Error al guardar: ${String(cause)}`)

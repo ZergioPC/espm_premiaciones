@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react"
 import type { Person } from "../lib/types"
 
 interface AvatarProps {
@@ -5,6 +6,16 @@ interface AvatarProps {
 }
 
 export function Avatar({ person }: AvatarProps) {
+  const [failed, setFailed] = useState(false)
+
+  // La API en producción puede tener photo_url a null; las fotos se publican
+  // en /people/<slug>.webp, así que se usa esa ruta como respaldo.
+  const src = person.photo_url ?? `/people/${person.slug}.webp`
+
+  useEffect(() => {
+    setFailed(false)
+  }, [src])
+
   const initials = person.name
     .split(" ")
     .slice(0, 2)
@@ -12,8 +23,15 @@ export function Avatar({ person }: AvatarProps) {
     .join("")
     .toUpperCase()
 
-  if (person.photo_url) {
-    return <img className="avatar" src={person.photo_url} alt={person.name} />
+  if (src && !failed) {
+    return (
+      <img
+        className="avatar"
+        src={src}
+        alt={person.name}
+        onError={() => setFailed(true)}
+      />
+    )
   }
 
   return (

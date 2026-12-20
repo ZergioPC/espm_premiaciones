@@ -603,6 +603,18 @@ input:focus-visible {
   gap: 1rem;
 }
 
+/* El grupo de "sin asignar" va al final y no lleva título. */
+.site-main section.tier-row--pool {
+  grid-template-columns: 1fr;
+  background: var(--color-surface-strong);
+  border-style: dashed;
+  border-color: var(--color-border-strong);
+}
+
+.tier-row--pool > div {
+  min-height: 6rem;
+}
+
 .tier-row h2 {
   margin: 0;
   color: var(--tier-accent, var(--color-text-muted));
@@ -685,9 +697,9 @@ input:focus-visible {
   max-width: 100%;
 }
 
-.tier-row--over,
-.person-pool--over,
-.role-slot--over {
+.site-main section.tier-row--over,
+.site-main section.person-pool--over,
+.site-main section.role-slot--over {
   background: var(--color-surface-soft);
   border-color: var(--color-yellow);
   box-shadow: 0 0 0 2px var(--color-yellow);
