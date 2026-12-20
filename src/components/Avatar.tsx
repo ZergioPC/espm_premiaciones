@@ -3,9 +3,11 @@ import type { Person } from "../lib/types"
 
 interface AvatarProps {
   person: Person
+  /** En tarjetas con texto propio, el nombre no debe anunciarse dos veces. */
+  decorative?: boolean
 }
 
-export function Avatar({ person }: AvatarProps) {
+export function Avatar({ person, decorative = false }: AvatarProps) {
   const [failed, setFailed] = useState(false)
 
   // La API en producción puede tener photo_url a null; las fotos se publican
@@ -28,14 +30,19 @@ export function Avatar({ person }: AvatarProps) {
       <img
         className="avatar"
         src={src}
-        alt={person.name}
+        alt={decorative ? "" : person.name}
         onError={() => setFailed(true)}
       />
     )
   }
 
   return (
-    <span className="avatar" aria-label={person.name} role="img">
+    <span
+      className="avatar"
+      aria-label={decorative ? undefined : person.name}
+      aria-hidden={decorative || undefined}
+      role={decorative ? undefined : "img"}
+    >
       {initials}
     </span>
   )

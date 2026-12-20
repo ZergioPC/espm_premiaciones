@@ -19,7 +19,7 @@ export function DraggablePerson({
     <button
       type="button"
       ref={setNodeRef}
-      className={variant === "tile" ? "person-chip person-chip--tile" : "person-chip"}
+      className={variant === "tile" ? "tarjeta tarjeta--tile" : "tarjeta"}
       style={{
         transform: CSS.Translate.toString(transform),
         opacity: isDragging ? 0.5 : 1,
@@ -27,8 +27,10 @@ export function DraggablePerson({
       {...listeners}
       {...attributes}
     >
-      <Avatar person={person} />
-      <span className="person-chip__name">{person.name}</span>
+      <div className="img">
+        <Avatar person={person} decorative />
+      </div>
+      <span className="nombre">{person.name}</span>
     </button>
   )
 }

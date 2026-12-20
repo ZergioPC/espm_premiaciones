@@ -487,69 +487,70 @@ input:focus-visible {
   margin-left: 0;
 }
 
-.person-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.35rem 0.6rem 0.35rem 0.35rem;
-  background: var(--color-surface-strong);
+/* Tarjetas de tertulianos (tierlist y equipos): foto arriba, nombre abajo. */
+.tarjeta {
+  position: relative;
+  display: block;
+  width: 100px;
+  height: 130px;
+  padding: 0;
+  background-color: var(--color-surface-strong);
   border: 1px solid var(--color-border);
-  border-radius: 999px;
+  border-radius: 10px;
+  overflow: hidden;
   color: var(--color-text);
   cursor: grab;
   font-family: var(--font-body);
-  font-size: 0.9rem;
-  font-weight: 600;
-  text-transform: none;
+  text-align: left;
   touch-action: none;
 }
 
-.person-chip:hover {
+.tarjeta:hover {
   border-color: var(--color-yellow);
 }
 
-.person-chip:active {
+.tarjeta:active {
   cursor: grabbing;
 }
 
-.person-chip .avatar {
-  width: 28px;
-  height: 28px;
-  font-size: 0.7rem;
+.tarjeta .img,
+.tarjeta .img .avatar {
+  width: 100%;
+  height: 100%;
 }
 
-.person-chip__name {
-  font-weight: 600;
-  line-height: 1.15;
-  overflow-wrap: anywhere;
+.tarjeta .img .avatar {
+  border: 0;
+  border-radius: 0;
+  font-size: 1.5rem;
+  object-fit: cover;
 }
 
-/* Tarjetas grandes usadas en la tierlist: avatar arriba, nombre abajo. */
-.person-chip--tile {
-  flex-direction: column;
-  justify-content: center;
-  width: 120px;
-  min-height: 108px;
-  padding: 0.6rem 0.4rem;
-  border-width: 2px;
-  border-radius: 12px;
-  box-shadow: 2px 2px 0 var(--color-blue-900);
-  gap: 0.4rem;
-}
-
-.person-chip--tile .avatar {
-  width: 52px;
-  height: 52px;
-  font-size: 1.1rem;
-}
-
-.person-chip--tile .person-chip__name {
+.tarjeta .nombre {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 0.35rem 0.25rem;
+  background: var(--color-surface-strong);
   color: var(--color-yellow-soft);
   font-family: var(--font-display);
-  font-size: 1rem;
+  font-size: 0.85rem;
   letter-spacing: 0.02em;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
   text-align: center;
   text-transform: uppercase;
+}
+
+.tier-row .tarjeta {
+  border-color: var(--tier-accent, var(--color-border));
+  box-shadow: 2px 2px 0 var(--color-blue-900);
+}
+
+.tierlist-subtitle {
+  margin: 0 0 1.25rem;
+  color: var(--color-text-muted);
 }
 
 /* ---------- Clips ---------- */
@@ -686,14 +687,9 @@ input:focus-visible {
   font-style: italic;
 }
 
-.role-slot .person-chip,
-.person-pool .person-chip {
+.role-slot .tarjeta,
+.person-pool .tarjeta {
   margin: 0.15rem;
-}
-
-.role-slot .person-chip {
-  flex-wrap: wrap;
-  justify-content: center;
   max-width: 100%;
 }
 

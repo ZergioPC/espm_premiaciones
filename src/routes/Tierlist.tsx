@@ -132,6 +132,9 @@ export function Tierlist() {
   return (
     <>
       <h1>Tierlist ESPM</h1>
+      <p className="tierlist-subtitle">
+        Con todos los que se pasaron por el programa este año
+      </p>
 
       <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
         {LANES.map((lane) => (
