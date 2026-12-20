@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "espm-premiaciones-api",
+  "name": "espm-premiaciones",
   "main": "worker/src/index.ts",
   "compatibility_date": "2026-12-19",
   // La SPA y la API se sirven desde el mismo Worker: así la cookie de voto es same-origin.
@@ -10,17 +10,22 @@
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*"]
   },
-  // En producción sobreescribir VOTE_SECRET con `wrangler secret put VOTE_SECRET`.
+  // VOTE_SECRET se guarda como secreto: `wrangler secret put` en producción y `.dev.vars` en local.
   "vars": {
-    "VOTE_SECRET": "dev-only-change-me",
-    "FRONTEND_ORIGIN": "http://localhost:5173"
+    "FRONTEND_ORIGIN": "https://espm-premiaciones.sergid26pal.workers.dev"
   },
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "espm-premiaciones",
-      "database_id": "local-development",
+      "database_id": "79244380-4590-422d-bd57-191ab3a3350e",
       "migrations_dir": "worker/migrations"
+    },
+    {
+      "binding": "espm_premiaciones",
+      "database_name": "espm-premiaciones",
+      "database_id": "79244380-4590-422d-bd57-191ab3a3350e",
+      "remote": true
     }
   ]
 }

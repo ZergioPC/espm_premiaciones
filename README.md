@@ -26,6 +26,8 @@ npm run dev          # Vite en :5173 + Worker en :8787
 
 Abre <http://localhost:5173>. El primer `ECONNREFUSED` del proxy es normal: Vite arranca antes que Wrangler.
 
+Si cambias el `database_id` de `wrangler.jsonc`, Wrangler usa otro fichero D1 local: vuelve a ejecutar `npm run db:migrate`.
+
 Comandos útiles:
 
 | Comando | Uso |
@@ -83,27 +85,47 @@ Cada identidad anónima tiene **un voto por tipo** (persona y equipo): volver a 
 
 ## Deploy
 
-1. Crear la base de datos D1 (una sola vez):
+La configuración de producción ya está en `wrangler.jsonc`: Worker `espm-premiaciones`, D1 `espm-premiaciones` (con su `database_id` real) y `FRONTEND_ORIGIN=https://espm-premiaciones.sergid26pal.workers.dev`.
+
+1. Crear la base de datos D1 solo si no existe:
 
    ```bash
-   npx wrangler d1 create espm-premiaciones
+   npx wrangler login
+   npx wrangler d1 list
+   npx wrangler d1 info espm-premiaciones
    ```
 
-2. Copiar el `database_id` devuelto en `wrangler.jsonc`, sustituyendo `"local-development"`.
-
-3. Configurar secretos y variables:
+2. Guardar el secreto de producción (nunca en `wrangler.jsonc` ni en GitHub):
 
    ```bash
-   npx wrangler secret put VOTE_SECRET        # valor aleatorio y largo
+   openssl rand -base64 48
+   npx wrangler secret put VOTE_SECRET
    ```
 
-   Editar `FRONTEND_ORIGIN` en `wrangler.jsonc` con el dominio público del Worker (por ejemplo `https://espm-premiaciones.<subdominio>.workers.dev`). El valor por defecto es solo para desarrollo local.
-
-4. Aplicar migraciones y desplegar:
+3. Aplicar migraciones y desplegar la primera vez:
 
    ```bash
    npm run db:migrate:remote
    npm run deploy
+   ```
+
+4. GitHub Builds (Cloudflare Dashboard → Workers & Pages → el Worker → Builds):
+
+   | Parámetro | Valor |
+   |---|---|
+   | Repository | `ZergioPC/espm_premiaciones` |
+   | Branch | `main` |
+   | Root directory | `/` |
+   | Build command | `npm run build` |
+   | Deploy command | `npx wrangler deploy` |
+
+   `VOTE_SECRET` no se añade a GitHub: ya vive en los secretos del Worker.
+
+5. Para trabajar en local, crear `.dev.vars` (ignorado por Git) con un secreto distinto:
+
+   ```dotenv
+   VOTE_SECRET=otro-valor-aleatorio
+   FRONTEND_ORIGIN=http://localhost:5173
    ```
 
 `npm run deploy` compila la SPA y despliega el Worker con `dist/` como carpeta de assets; `/api/*` se enruta al Worker y el resto de rutas caen en `index.html` para que el Router funcione con recarga directa.
